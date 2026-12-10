@@ -1,0 +1,69 @@
+{
+  "sampleRate": 48000,
+  "key": "C major",
+  "notes": [
+    {
+      "midi": 60,
+      "start": 0.15,
+      "end": 0.7,
+      "centsSharp": 42,
+      "targetHz": 261.63
+    },
+    {
+      "midi": 64,
+      "start": 0.78,
+      "end": 1.33,
+      "centsSharp": 35,
+      "targetHz": 329.63
+    },
+    {
+      "midi": 67,
+      "start": 1.41,
+      "end": 1.96,
+      "centsSharp": 48,
+      "targetHz": 392.0
+    },
+    {
+      "midi": 72,
+      "start": 2.04,
+      "end": 2.84,
+      "centsSharp": 38,
+      "targetHz": 523.25
+    },
+    {
+      "midi": 69,
+      "start": 2.92,
+      "end": 3.47,
+      "centsSharp": 45,
+      "targetHz": 440.0
+    },
+    {
+      "midi": 67,
+      "start": 3.55,
+      "end": 4.1,
+      "centsSharp": 33,
+      "targetHz": 392.0
+    },
+    {
+      "midi": 64,
+      "start": 4.18,
+      "end": 4.73,
+      "centsSharp": 40,
+      "targetHz": 329.63
+    },
+    {
+      "midi": 62,
+      "start": 4.81,
+      "end": 5.36,
+      "centsSharp": 36,
+      "targetHz": 293.66
+    },
+    {
+      "midi": 60,
+      "start": 5.44,
+      "end": 6.44,
+      "centsSharp": 44,
+      "targetHz": 261.63
+    }
+  ]
+}
