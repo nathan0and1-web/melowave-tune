@@ -1,7 +1,7 @@
 # MeloWave Tune
 
 **Correction vocale en temps réel (effet autotune) — VST3 / AU / Standalone**
-par **MeloWave Studio**. Prix : **29 €** sur Gumroad, avec **14 jours d'essai gratuit complet**.
+par **MeloWave Studio**. Prix : **29 €** sur Payhip, avec **14 jours d'essai gratuit complet**.
 
 > *English summary at the bottom of this file.*
 
@@ -31,7 +31,7 @@ hard-tune robotique du rap et de la pop.
 
 ## Installation (Windows + FL Studio)
 
-1. Téléchargez `MeloWaveTune-Windows.zip` (Gumroad ou page de release) et
+1. Téléchargez `MeloWaveTune-Windows.zip` (Payhip ou page de release) et
    dézippez-le.
 2. Lancez **`install-windows.bat`** et acceptez l'autorisation administrateur :
    le plugin est copié dans `C:\Program Files\Common Files\VST3`.
@@ -78,41 +78,41 @@ interface audio si la latence gêne encore.
 - **Essai gratuit de 14 jours**, plugin complet, dès le premier lancement.
 - Après l'essai : coupures brèves périodiques (0,4 s toutes les 12 s) et
   bannière, jusqu'à activation.
-- **Achat : 29 € sur Gumroad** — bouton « Acheter sur Gumroad » dans le
-  plugin, ou directement : https://nathanspark5528.gumroad.com/l/ueivl
+- **Achat : 29 € sur Payhip** (boutique MELOWAWESTUDIO) — bouton
+  « Acheter sur Payhip » dans le plugin. Paiement PayPal ou carte via
+  Payhip, TVA UE/UK gérée par Payhip.
 - **Activation** : collez la clé reçue par e-mail après l'achat dans le champ
-  licence du plugin. La clé est vérifiée auprès de Gumroad
-  (`POST /v2/licenses/verify`), **3 machines maximum** par clé. Après
-  activation, le plugin fonctionne hors-ligne avec une **grâce de 30 jours**
-  avant revérification ; si le réseau échoue pendant la grâce, le plugin
-  reste activé.
-- **Clés hors-ligne MWT1** : un format de secours (`MWT1-XXXX-XXXX-XXXX-XXXX`)
-  validé localement par checksum, généré par `tools/generate_license.py`.
+  licence du plugin. La clé (format `MWT2.…`, 96 caractères) est signée
+  Ed25519 et vérifiée **100 % hors-ligne** dans le plugin — aucun réseau,
+  aucune activation en ligne. La licence couvre **3 activations**
+  (comptage strict reporté à un serveur de licences en v1.1 ; en v1.0.1
+  l'activation est liée à l'empreinte de la machine).
 
-### Pour Nathan : vendre avec Gumroad
+### Pour Nathan : vendre avec Payhip
 
-Le produit Gumroad « MeloWave Tune » (29 €, permalink `ueivl`) est créé en
-brouillon. Le `product_id` est déjà renseigné dans `Source/LicenseConfig.h`
-(`vNSIZObTEtUeIS6fBJuDyw==`). Avant de publier le produit :
+1. Créez la fiche Payhip « MeloWave Tune » (29 €) dans la boutique
+   MELOWAWESTUDIO, joignez le zip Windows (et les autres plateformes).
+2. Importez les clés de licence : `tools/keys/pool.csv` (10 000 clés
+   générées par `tools/keygen.py`, une par ligne). Payhip délivre une
+   clé par achat. Si l'import complet échoue, importez par lots
+   (un premier lot de ~165 clés a fonctionné pour MeloWave Pump).
+3. Branchez l'URL réelle de la fiche dans `PAYHIP_PRODUCT_URL`
+   (`Source/LicenseConfig.h`), recompilez, publiez la release, puis
+   remplacez le zip sur Payhip et publiez la fiche.
+4. **Ne partagez jamais `tools/keys/private.pem`** : c'est la clé privée
+   qui signe toutes les licences. Elle reste hors git (`.gitignore`).
 
-1. Ouvrez l'éditeur Gumroad du produit et **revérifiez le product_id dans le
-   bloc « License key »** ; s'il diffère, corrigez `GUMROAD_PRODUCT_ID` dans
-   `Source/LicenseConfig.h` et recompilez.
-2. Activez « Generate a unique license key per sale ».
-3. Joignez le zip Windows (et les autres plateformes) au produit, connectez
-   votre moyen de paiement Gumroad, puis publiez.
+### Limites honnêtes de la protection
 
-### Limites honnêtes de la protection v1
-
-La protection est volontairement simple pour une v1 : les clés MWT1 reposent
-sur un checksum SHA-256 tronqué avec un sel embarqué dans le binaire — un
-utilisateur déterminé pourrait en générer. La voie principale est l'activation
-Gumroad en ligne (3 machines, revérification périodique), qui est la vraie
-protection commerciale. L'essai de 14 jours est stocké localement
-(PropertiesFile) et peut être contourné par un utilisateur technique. C'est
-le niveau de protection habituel des plugins indépendants à ce prix ; il
-pourra être durci plus tard (validation serveur systématique, obfuscation)
-sans changer l'expérience des acheteurs honnêtes.
+Les clés sont signées Ed25519 : sans la clé privée, personne ne peut en
+générer de valides — c'est une vraie protection cryptographique. En
+revanche, la vérification étant hors-ligne, le plugin ne peut pas compter
+combien de machines utilisent la même clé : la limite de 3 activations
+est contractuelle en v1.0.1 et deviendra technique avec le serveur de
+licences prévu en v1.1. L'essai de 14 jours est stocké localement
+(PropertiesFile) et peut être contourné par un utilisateur technique.
+C'est le niveau de protection habituel des plugins indépendants à ce
+prix, sans changer l'expérience des acheteurs honnêtes.
 
 ## Démo audio
 
@@ -128,6 +128,8 @@ en Do majeur, volontairement fausse de +30 à +50 cents.
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release --parallel 4
 ./build/engine_test   # tests DSP autonomes (YIN, quantifieur, PSOLA, moteur)
+./build/LicenseTest_artefacts/Release/LicenseTest   # tests de licence Ed25519
+python3 tools/keygen.py   # régénère le pool de clés (clé privée requise, locale)
 ```
 
 Le moteur DSP (`Source/DSP/`) est indépendant de JUCE : détection YIN,
@@ -143,7 +145,7 @@ au-delà, passer en Indie (voir le brief produit).
 # MeloWave Tune (English)
 
 **Real-time vocal pitch correction (autotune-style) — VST3 / AU / Standalone**
-by **MeloWave Studio**. **€29** on Gumroad, **14-day full free trial**.
+by **MeloWave Studio**. **€29** on Payhip, **14-day full free trial**.
 
 Pick your song's key and scale: MeloWave Tune detects the sung note and
 corrects it to the nearest in-scale pitch, from natural polish to robotic
@@ -163,14 +165,14 @@ then in FL Studio go to Options → Manage plugins → Find more plugins and
 load "MeloWave Tune" on your vocal track. Set key/scale, pick a preset, sing.
 
 **Trial & licence:** 14-day full trial from first launch; afterwards brief
-periodic dropouts until activation. Buy on Gumroad (€29):
-https://nathanspark5528.gumroad.com/l/ueivl — paste the emailed key into the
-plugin; it is verified online (max 3 machines, 30-day offline grace).
-Offline `MWT1-…` keys are also accepted.
+periodic dropouts until activation. Buy on Payhip (€29) — paste the emailed
+key into the plugin; the Ed25519-signed key is verified fully offline
+(3 activations included; strict counting planned for a v1.1 licence server).
 
 **Demo:** `demo/demo_before.wav` (formant voice singing 30–50 cents sharp)
 vs `demo/demo_after.wav` (corrected): measured mean pitch error drops from
 40.2 cents to 0.6 cents.
 
 **Build:** `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release`
-(JUCE 8.0.4 via FetchContent). Run `./build/engine_test` for the DSP test suite.
+(JUCE 8.0.4 via FetchContent). Run `./build/engine_test` for the DSP test
+suite and the LicenseTest console app for the licence tests.

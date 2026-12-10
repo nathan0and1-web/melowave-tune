@@ -37,8 +37,9 @@ fourni.
 5. ESSAI ET ACTIVATION
 L'essai gratuit de 14 jours donne accès à l'ensemble des fonctions. Après
 l'essai, l'activation par clé de licence est requise pour une utilisation
-sans coupures. L'activation des clés vendues via Gumroad est vérifiée en
-ligne (3 machines maximum, période de grâce hors-ligne de 30 jours).
+sans coupures. Les clés vendues via Payhip sont signées cryptographiquement
+(Ed25519) et vérifiées hors-ligne par le Logiciel ; chaque clé inclut
+3 activations sur des machines vous appartenant.
 
 6. GARANTIE LIMITÉE
 Le Logiciel est fourni « en l'état », sans garantie d'aucune sorte, expresse
@@ -55,7 +56,7 @@ Logiciel.
 
 8. REMBOURSEMENT
 Les demandes de remboursement sont traitées selon la politique de la
-plateforme d'achat (Gumroad) et, le cas échéant, la politique affichée sur
+plateforme d'achat (Payhip) et, le cas échéant, la politique affichée sur
 la page de vente (14 jours).
 
 9. RÉSILIATION

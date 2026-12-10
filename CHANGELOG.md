@@ -1,5 +1,17 @@
 # Changelog — MeloWave Tune
 
+## v1.0.1 — 2026-12-10
+
+- Licence Payhip Ed25519 : vente via Payhip (boutique MELOWAWESTUDIO,
+  paiement PayPal) au lieu de Gumroad ; clés signées Ed25519 au format
+  `MWT2.…` (96 caractères, pool de 10 000 clés généré par
+  `tools/keygen.py`), vérifiées 100 % hors-ligne dans le plugin
+- Suppression de l'activation réseau Gumroad et des anciennes clés
+  MWT1 (plus acceptées) ; essai 14 jours et coupures après essai inchangés
+- Comptage strict des 3 activations reporté à un serveur de licences v1.1
+- Tests de licence ajoutés (`LicenseTest`, exécutés en CI) ; packaging CI
+  nettoyé (artefacts `.exp`/`.lib` exclus des zips)
+
 ## v1.0.0 — 2026-12-10
 
 Première version commerciale.
