@@ -1,0 +1,154 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            artefact: MeloWaveTune-Windows
+          - name: Linux
+            os: ubuntu-latest
+            artefact: MeloWaveTune-Linux
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libx11-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxcursor-dev libfreetype6-dev \
+            libfontconfig1-dev libgl1-mesa-dev libcurl4-openssl-dev
+
+      - name: Configure
+        shell: bash
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Run DSP tests
+        shell: bash
+        run: |
+          if [ -f build/engine_test ]; then ./build/engine_test; fi
+          if [ -f build/Release/engine_test.exe ]; then ./build/Release/engine_test.exe; fi
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp -R build/MeloWaveTune_artefacts/Release/VST3/* dist/ || true
+          cp -R build/MeloWaveTune_artefacts/Release/Standalone/* dist/ || true
+          mkdir -p dist/demo
+          cp demo/demo_before.wav demo/demo_after.wav dist/demo/ || true
+          cp README.md LICENSE CHANGELOG.md dist/
+          cp install-windows.bat dist/ || true
+          ls -R dist | head -50
+
+      - name: Upload artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artefact }}
+          path: dist
+
+  build-macos:
+    name: macOS
+    runs-on: macos-15-intel
+    # A saturated macOS runner pool must not block the Windows/Linux release.
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (universal binary)
+        shell: bash
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp -R build/MeloWaveTune_artefacts/Release/VST3/* dist/ || true
+          cp -R build/MeloWaveTune_artefacts/Release/Standalone/* dist/ || true
+          cp -R build/MeloWaveTune_artefacts/Release/AU/* dist/ || true
+          mkdir -p dist/demo
+          cp demo/demo_before.wav demo/demo_after.wav dist/demo/ || true
+          cp README.md LICENSE CHANGELOG.md dist/
+          ls -R dist | head -50
+
+      - name: Upload artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeloWaveTune-macOS
+          path: dist
+
+  release:
+    name: Release (Windows + Linux)
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download artefacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artefacts
+          pattern: MeloWaveTune-*
+          merge-multiple: false
+
+      - name: Zip artefacts
+        run: |
+          cd artefacts
+          for dir in */; do
+            zip -r "../${dir%/}.zip" "$dir"
+          done
+          ls -la ..
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: MeloWave Tune v1.0.0
+          files: "*.zip"
+          generate_release_notes: true
+
+  release-macos:
+    name: Add macOS zip to release
+    needs: [build-macos, release]
+    if: ${{ !cancelled() && needs.release.result == 'success' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download macOS artefact
+        uses: actions/download-artifact@v4
+        with:
+          name: MeloWaveTune-macOS
+          path: MeloWaveTune-macOS
+
+      - name: Zip macOS artefact
+        run: zip -r MeloWaveTune-macOS.zip MeloWaveTune-macOS
+
+      - name: Append macOS zip to the v1.0.0 release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: MeloWave Tune v1.0.0
+          files: MeloWaveTune-macOS.zip
