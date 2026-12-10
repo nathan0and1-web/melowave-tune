@@ -1,6 +1,6 @@
 //==============================================================================
 // MeloWave Tune - SHA-256 (implementation from the FIPS 180-4 specification)
-// Used only for offline license-key checksums and machine fingerprints.
+// Used only for machine fingerprints (licence keys are Ed25519-signed).
 //==============================================================================
 
 #pragma once

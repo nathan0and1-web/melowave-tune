@@ -239,7 +239,7 @@ MeloWaveTuneEditor::MeloWaveTuneEditor (MeloWaveTuneProcessor& p)
     licenseErrorLabel.setFont (juce::Font (juce::FontOptions (12.0f)));
     addAndMakeVisible (licenseErrorLabel);
 
-    licenseKeyEditor.setTextToShowWhenEmpty ("Cl\xc3\xa9 de licence (Gumroad ou MWT1-...)", textDim);
+    licenseKeyEditor.setTextToShowWhenEmpty ("Cl\xc3\xa9 de licence (MWT2....)", textDim);
     addAndMakeVisible (licenseKeyEditor);
 
     addAndMakeVisible (activateButton);
@@ -250,20 +250,20 @@ MeloWaveTuneEditor::MeloWaveTuneEditor (MeloWaveTuneProcessor& p)
     };
     licenseKeyEditor.onReturnKey = [this] { activateButton.triggerClick(); };
 
-    buyButton.setButtonText (juce::String ("Acheter sur Gumroad (")
+    buyButton.setButtonText (juce::String ("Acheter sur Payhip (")
                              + licenseconfig::PRICE_LABEL + ")");
     addAndMakeVisible (buyButton);
     buyButton.onClick = [this]
     {
-        const juce::String url (licenseconfig::GUMROAD_PRODUCT_URL);
-        if (url.isNotEmpty())
+        const juce::String url (licenseconfig::PAYHIP_PRODUCT_URL);
+        if (url.isNotEmpty() && ! url.contains ("TODO"))
         {
             juce::URL (url).launchInDefaultBrowser();
         }
         else
         {
             licenseErrorLabel.setText (
-                "La page d'achat Gumroad n'est pas encore en ligne. "
+                "La page d'achat Payhip n'est pas encore en ligne. "
                 "L'essai gratuit de 14 jours est d\xc3\xa9j\xc3\xa0 actif.",
                 juce::dontSendNotification);
         }
